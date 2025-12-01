@@ -15,7 +15,7 @@
             font-family: Arial, sans-serif;
             background-color: #fce4ec; /* สีชมพูอ่อนโรแมนติก */
             text-align: center;
-            position: relative;
+            position: relative; /* สำคัญ: ทำให้ลูกสามารถใช้ absolute ได้ */
         }
 
         .container {
@@ -35,7 +35,7 @@
 
         .question-text {
             font-size: 1.5em;
-            color: #ff4081; /* สีชมพูเข้ม */
+            color: #ff4081; 
             margin-bottom: 40px;
             font-weight: bold;
         }
@@ -46,6 +46,8 @@
             margin-bottom: 20px;
             position: relative;
             z-index: 10;
+            /* เพิ่มความสูงเพื่อรองรับปุ่มหนีในพื้นที่นี้ */
+            min-height: 50px; 
         }
 
         .button {
@@ -57,7 +59,9 @@
             transition: all 0.3s;
             font-weight: bold;
             flex-shrink: 0;
-            box-sizing: content-box; /* สำคัญสำหรับการขยายขนาด */
+            box-sizing: content-box;
+            /* เพิ่ม transition เพื่อให้การเคลื่อนที่ของปุ่ม YES ดูนุ่มนวลขึ้น */
+            transition: all 0.4s ease-in-out; 
         }
 
         .yes-button {
@@ -76,11 +80,13 @@
             background-color: #f8bbd0;
             color: #ff4081;
             border: 2px solid #ff4081;
-            transition: all 0s;
+            /* เอา transition 0s ออก เพื่อให้ปุ่มมีการเคลื่อนที่ */
+            transition: transform 0.3s, background-color 0.3s, color 0.3s; 
         }
         
         .no-button.floating {
-            position: absolute;
+            /* แก้ไขให้ปุ่มลอยใน Container (ไม่ใช่หน้าจอหลัก) */
+            position: absolute; 
             width: fit-content;
         }
 
@@ -100,17 +106,6 @@
             margin-bottom: 20px;
         }
 
-        .result-image {
-            width: 100%;
-            max-width: 300px;
-            height: auto;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border: 5px solid #ff4081;
-            padding: 5px;
-            background-color: white;
-        }
-
         .close-button {
             background-color: #00bcd4;
             color: white;
@@ -122,17 +117,16 @@
 <body>
 
     <div class="container" id="main-screen">
-        <h1 class="question-text">วันนี้หนูว่างให้พี่เป็นแฟนไหมน้า? ❤️</h1>
+        <h1 class="question-text">เป็นแฟนกับมั้ย</h1>
         <div class="button-group">
             <button class="button no-button" id="no-btn">ไม่เอาค่ะ (ขอคิดดูก่อน)</button>
             <button class="button yes-button" id="yes-btn">แน่นอน เป็นแฟนกันนะ!</button>
         </div>
-        <p class="small-text">อยากรู้จังว่าหนูจะเลือกอะไร</p>
+        <p class="small-text">อยากรู้จังว่าเธอจะเลือกอะไร</p>
     </div>
 
     <div class="container hidden" id="result-screen">
-        <h2 class="result-message">ดีใจที่สุดในโลก! พี่จะเป็นแฟนที่ดีของหนูนะคะ</h2>
-        <img src="https://i.ibb.co/L95H86Z/cute-bears.png" alt="Milk and Mocha Hugging" class="result-image">
+        <h2 class="result-message">ดีใจที่สุดในโลก! ผมจะเป็นแฟนที่ดีของเธอนะ</h2>
         <p class="small-text">ขอบคุณที่ให้โอกาสนะ ❤️</p>
         <button class="button close-button" onclick="closeResult()">ปิด</button>
     </div>
@@ -143,7 +137,7 @@
         const yesBtn = document.getElementById('yes-btn');
         const noBtn = document.getElementById('no-btn');
         const container = document.getElementById('main-screen');
-        let noButtonSize = 0; // เริ่มต้นขนาดของปุ่ม "ไม่เป็น"
+        let noButtonSize = 0; 
 
         // ข้อความสำหรับปุ่ม "ไม่เป็น" ที่จะเด้งหนี
         const messages = [
@@ -157,28 +151,28 @@
         
         // 1. ปุ่ม "เป็นแฟนกันนะ" (Yes)
         yesBtn.addEventListener('click', () => {
-            // ซ่อนหน้าหลักและแสดงหน้าผลลัพธ์
             mainScreen.classList.add('hidden');
             resultScreen.classList.remove('hidden');
         });
 
-        // 2. ปุ่ม "ไม่เป็น" (No) - ทำให้ปุ่ม "ไม่เป็น" หายไป และปุ่ม "เป็น" ใหญ่ขึ้น
-        noBtn.addEventListener('mouseover', (e) => {
+        // 2. ปุ่ม "ไม่เป็น" (No) - ทำให้ปุ่ม "ไม่เป็น" เคลื่อนที่เมื่อถูกคลิก
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault(); // ป้องกันการคลิกปุ่มจริง
+            
             // ทำให้ปุ่ม "ไม่เป็น" ลอยและเคลื่อนที่
             noBtn.classList.add('floating');
             
-            // กำหนดขอบเขตการเคลื่อนที่ภายใน Container
             const containerRect = container.getBoundingClientRect();
             const noBtnRect = noBtn.getBoundingClientRect();
             
             // สุ่มตำแหน่งใหม่ภายในขอบเขตของ container
-            // (ลบขนาดปุ่มออกเพื่อให้ไม่หลุดขอบ)
-            const newX = Math.random() * (containerRect.width - noBtnRect.width);
-            const newY = Math.random() * (containerRect.height - noBtnRect.height);
+            // คำนวณขอบเขตการเคลื่อนที่ภายในพื้นที่ของ Container เท่านั้น
+            const newX = Math.random() * (containerRect.width - noBtnRect.width - 60); // ลบ padding ออก
+            const newY = Math.random() * (containerRect.height - noBtnRect.height - 60); // ลบ padding ออก
 
             // ตั้งค่าตำแหน่งใหม่ (relative กับ container)
-            noBtn.style.left = `${newX}px`;
-            noBtn.style.top = `${newY}px`;
+            // ใช้ 'transform' แทน 'left/top' เพื่อให้เคลื่อนที่ได้นุ่มนวลกว่า
+            noBtn.style.transform = `translate(${newX}px, ${newY}px)`;
             
             // ทำให้ปุ่ม "เป็นแฟนกันนะ" ใหญ่ขึ้นเรื่อยๆ
             noButtonSize += 0.5;
@@ -191,12 +185,6 @@
             noBtn.textContent = messages[Math.floor(Math.random() * messages.length)];
         });
 
-        noBtn.addEventListener('click', (e) => {
-            // ป้องกันไม่ให้คลิกได้ง่ายๆ
-            e.preventDefault();
-            alert('คลิกไม่ได้นะ ลองเลือกอีกปุ่มสิ 😉');
-        });
-
 
         // 3. ฟังก์ชันสำหรับปิดหน้าผลลัพธ์
         function closeResult() {
@@ -205,8 +193,8 @@
             
             // รีเซ็ตปุ่ม
             noBtn.classList.remove('floating');
-            noBtn.style.left = '';
-            noBtn.style.top = '';
+            // รีเซ็ตตำแหน่งที่ถูกเปลี่ยนด้วย transform
+            noBtn.style.transform = ''; 
             noBtn.textContent = "ไม่เอาค่ะ (ขอคิดดูก่อน)";
             
             noButtonSize = 0;
